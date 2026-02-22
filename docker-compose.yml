@@ -1,0 +1,57 @@
+version: "3.8"
+
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - MLOPS_LOG_LEVEL=INFO
+      - PROMETHEUS_URL=http://prometheus:9090
+    depends_on:
+      - prometheus
+    command: ["serve", "--model", "infra-model", "--version", "1"]
+
+  trainer:
+    build: .
+    environment:
+      - MLOPS_LOG_LEVEL=INFO
+      - PROMETHEUS_URL=http://prometheus:9090
+    command: ["train", "--algorithm", "linear_regression", "--samples", "500"]
+    profiles:
+      - training
+
+  prometheus:
+    image: prom/prometheus:latest
+    ports:
+      - "9090:9090"
+    volumes:
+      - prometheus-data:/prometheus
+
+  grafana:
+    image: grafana/grafana:latest
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    depends_on:
+      - prometheus
+    volumes:
+      - grafana-data:/var/lib/grafana
+
+  mlflow:
+    image: python:3.12-slim
+    ports:
+      - "5000:5000"
+    command: >
+      bash -c "pip install mlflow && mlflow server --host 0.0.0.0 --port 5000"
+    volumes:
+      - mlflow-data:/mlflow
+    environment:
+      - MLFLOW_TRACKING_URI=sqlite:///mlflow/mlflow.db
+      - MLFLOW_DEFAULT_ARTIFACT_ROOT=/mlflow/artifacts
+
+volumes:
+  prometheus-data:
+  grafana-data:
+  mlflow-data:

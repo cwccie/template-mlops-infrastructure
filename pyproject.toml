@@ -1,0 +1,49 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "template-mlops-infrastructure"
+version = "0.1.0"
+description = "MLOps template for infrastructure ML pipelines: metrics ingestion, feature engineering, training, serving, and monitoring."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.9"
+authors = [
+    { name = "Corey Wade", email = "corey@coreywade.com" },
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: System :: Monitoring",
+]
+dependencies = [
+    "click>=8.0",
+    "pyyaml>=6.0",
+    "numpy>=1.21",
+    "pydantic>=2.0",
+]
+
+[project.scripts]
+mlops-infra = "template_mlops_infrastructure.cli:cli"
+
+[project.urls]
+Homepage = "https://github.com/cwccie/template-mlops-infrastructure"
+Repository = "https://github.com/cwccie/template-mlops-infrastructure"
+
+[tool.ruff]
+target-version = "py39"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
